@@ -1,0 +1,40 @@
+# ══════════════════════════════════════════════
+# Academia de Inglés — requirements.txt
+# Python recomendado: 3.12+
+# Instalar: pip install -r requirements.txt
+# ══════════════════════════════════════════════
+
+# ── Core ──────────────────────────────────────
+# flask incluye jinja2 y sirve estáticos/plantillas
+flask==3.0.3
+
+# ── Base de datos ──────────────────────────────
+# sqlalchemy==2.0.41          # ORM — compatible con SQLite y PostgreSQL
+# aiosqlite==0.20.0         # descomentar si usas rutas async con SQLite
+
+# ── Autenticación y seguridad ──────────────────
+# passlib[bcrypt]==1.7.4      # hash seguro de contraseñas (bcrypt)
+# python-jose[cryptography]==3.3.0  # JWT para sesiones del admin
+# itsdangerous==2.2.0         # firmado seguro de cookies de sesión
+# slowapi==0.1.9              # rate limiting (bloquear fuerza bruta en login)
+
+# ── Variables de entorno ───────────────────────
+# python-dotenv==1.0.1        # leer .env
+
+# ── Imágenes ───────────────────────────────────
+# Pillow==11.2.1              # validar y redimensionar imágenes subidas
+Pillow==11.2.1
+
+# ── Producción (VPS) ───────────────────────────
+# gunicorn==23.0.0            # servidor WSGI para producción con Nginx
+# waitress==3.0.2             # servidor WSGI estable (Windows / simple deployments)
+
+# ══════════════════════════════════════════════
+# NOTAS:
+#
+# Flask ya incluye:
+#   - jinja2             → templates HTML
+#
+# Para actualizar versiones en el futuro:
+#   pip install --upgrade -r requirements.txt
+# ══════════════════════════════════════════════
