@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Proiektua.Orriak.GastuaGehituOrria"
+             Title="Gehitu">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource OrriPadding}" Spacing="{StaticResource OrriSpacing}">
+            <Label Text="KM eta Ticket"
+                   Style="{StaticResource Headline}"
+                   HorizontalOptions="Center"
+                   MaximumWidthRequest="{StaticResource EdukiaMaxZabalera}" />
+
+            <Border StrokeShape="RoundRectangle 12"
+                    Padding="14"
+                    HorizontalOptions="Center"
+                    MaximumWidthRequest="{StaticResource EdukiaMaxZabalera}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Oinarrizko datuak" FontAttributes="Bold" FontSize="18" />
+
+                    <Picker Title="Txostena"
+                            ItemsSource="{Binding TxostenAukerak}"
+                            ItemDisplayBinding="{Binding Etiketa}"
+                            SelectedItem="{Binding SelectedTxostenAukera, Mode=TwoWay}" />
+
+                    <Picker Title="Kontzeptua (KategoriaId)"
+                            ItemsSource="{Binding Kontzeptuak}"
+                            ItemDisplayBinding="{Binding Izena}"
+                            SelectedItem="{Binding SelectedKontzeptua, Mode=TwoWay}" />
+
+                    <DatePicker Date="{Binding GastuData}" />
+
+                    <Entry Placeholder="Garraio bidea (GarraioBidea)"
+                           Text="{Binding GarraioBidea}" />
+
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                        <Entry Placeholder="Zenbatekoa guztira (Zenbatekoa_Guztira)"
+                               Keyboard="Numeric"
+                               Grid.ColumnSpan="{OnIdiom Phone=2, Tablet=1, Desktop=1}"
+                               Text="{Binding Zenbatekoa_Guztira}" />
+                        <Entry Placeholder="Kilometroak (Kilometroak)"
+                               Keyboard="Numeric"
+                               Grid.Row="{OnIdiom Phone=1, Tablet=0, Desktop=0}"
+                               Grid.Column="{OnIdiom Phone=0, Tablet=1, Desktop=1}"
+                               Grid.ColumnSpan="{OnIdiom Phone=2, Tablet=1, Desktop=1}"
+                               Text="{Binding Kilometroak}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                        <Entry Placeholder="Ticket argazki bidea (TicketArgazkiBidea)"
+                               IsReadOnly="True"
+                               Grid.ColumnSpan="{OnIdiom Phone=2, Tablet=1, Desktop=1}"
+                               Text="{Binding TicketArgazkiBidea}" />
+                        <Button Text="Aukeratu"
+                                Grid.Row="{OnIdiom Phone=1, Tablet=0, Desktop=0}"
+                                Grid.Column="{OnIdiom Phone=0, Tablet=1, Desktop=1}"
+                                Grid.ColumnSpan="{OnIdiom Phone=2, Tablet=1, Desktop=1}"
+                                Command="{Binding TicketAukeratuKomandoa}" />
+                    </Grid>
+
+                    <Button Text="Ticket-a garbitu" Command="{Binding TicketGarbituKomandoa}" />
+
+                    <Editor Placeholder="Oharrak (Oharrak)"
+                            AutoSize="TextChanges"
+                            Text="{Binding Oharrak}" />
+
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                        <Button Text="Garbitu"
+                                Grid.ColumnSpan="{OnIdiom Phone=2, Tablet=1, Desktop=1}"
+                                Command="{Binding GarbituKomandoa}" />
+                        <Button Text="Gorde"
+                                Grid.Row="{OnIdiom Phone=1, Tablet=0, Desktop=0}"
+                                Grid.Column="{OnIdiom Phone=0, Tablet=1, Desktop=1}"
+                                Grid.ColumnSpan="{OnIdiom Phone=2, Tablet=1, Desktop=1}"
+                                Command="{Binding GordeKomandoa}" />
+                    </Grid>
+
+                    <ActivityIndicator IsRunning="{Binding KargatzenAriDa}" IsVisible="{Binding KargatzenAriDa}" />
+                    <Label Text="{Binding ArrakastaMezua}" TextColor="Green"
+                           IsVisible="{Binding ArrakastaMezua, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+                    <Label Text="{Binding ErroreMezua}" TextColor="Tomato"
+                           IsVisible="{Binding ErroreMezua, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Oharra: DB eskema ez da aldatzen; hemen soilik erregistro berriak gehitzen dira." TextColor="Gray" />
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
+

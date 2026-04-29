@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="Proiektua.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:orr="clr-namespace:Proiektua.Orriak"
+    Title="Proiektua">
+
+    <TabBar>
+        <ShellContent
+            Title="Dashboard"
+            ContentTemplate="{DataTemplate orr:DashboardOrria}"
+            Route="Dashboard" />
+
+        <ShellContent
+            Title="Historiala"
+            ContentTemplate="{DataTemplate orr:HistoriaOrria}"
+            Route="Historiala" />
+
+        <ShellContent
+            Title="Gehitu"
+            ContentTemplate="{DataTemplate orr:GastuaGehituOrria}"
+            Route="Gehitu" />
+
+        <ShellContent
+            Title="Reportak"
+            ContentTemplate="{DataTemplate orr:TxostenakOrria}"
+            Route="Reportak" />
+
+        <ShellContent
+            Title="Profila"
+            ContentTemplate="{DataTemplate orr:ProfilaOrria}"
+            Route="Profila" />
+    </TabBar>
+
+</Shell>

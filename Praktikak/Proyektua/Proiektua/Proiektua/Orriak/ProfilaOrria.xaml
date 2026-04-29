@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Proiektua.Orriak.ProfilaOrria"
+             Title="Profila">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource OrriPadding}"
+                             Spacing="{StaticResource OrriSpacing}"
+                             HorizontalOptions="Center"
+                             MaximumWidthRequest="{StaticResource EdukiaMaxZabalera}">
+            <Label Text="Profila" Style="{StaticResource Headline}" />
+            <Label Text="Zure datuak (DB: Erabiltzaileak)" TextColor="Gray" />
+
+            <Border Stroke="Tomato"
+                    BackgroundColor="#FFF5F5"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="12"
+                    IsVisible="{Binding ErroreMezua, Converter={StaticResource StringNotNullOrEmptyConverter}}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Errorea" FontAttributes="Bold" TextColor="Tomato" />
+                    <Label Text="{Binding ErroreMezua}" TextColor="Tomato" LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border StrokeShape="RoundRectangle 12" Padding="14">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Kontua" FontAttributes="Bold" FontSize="18" />
+
+                    <VerticalStackLayout Spacing="10"
+                                         IsVisible="{OnIdiom Phone=True, Tablet=False, Desktop=False}">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Izena" TextColor="Gray" />
+                            <Entry Text="{Binding Izena}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Abizena" TextColor="Gray" />
+                            <Entry Text="{Binding Abizena}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="2. abizena" TextColor="Gray" />
+                            <Entry Text="{Binding Abizena2}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Emaila" TextColor="Gray" />
+                            <Entry Keyboard="Email" Text="{Binding HelbideElektronikoa}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="DNI" TextColor="Gray" />
+                            <Entry Text="{Binding DNI}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Kargoa" TextColor="Gray" />
+                            <Entry Text="{Binding Kargoa}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Rola" TextColor="Gray" />
+                            <Entry Text="{Binding Rola}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Sorkuntza data" TextColor="Gray" />
+                            <Label Text="{Binding SorkuntzaData}" FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="Auto,*"
+                          RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                          ColumnSpacing="12"
+                          RowSpacing="8"
+                          IsVisible="{OnIdiom Phone=False, Tablet=True, Desktop=True}">
+                        <Label Text="Izena" TextColor="Gray" />
+                        <Entry Grid.Column="1" Text="{Binding Izena}" />
+
+                        <Label Grid.Row="1" Text="Abizena" TextColor="Gray" />
+                        <Entry Grid.Row="1" Grid.Column="1" Text="{Binding Abizena}" />
+
+                        <Label Grid.Row="2" Text="2. abizena" TextColor="Gray" />
+                        <Entry Grid.Row="2" Grid.Column="1" Text="{Binding Abizena2}" />
+
+                        <Label Grid.Row="3" Text="Emaila" TextColor="Gray" />
+                        <Entry Grid.Row="3" Grid.Column="1" Keyboard="Email" Text="{Binding HelbideElektronikoa}" />
+
+                        <Label Grid.Row="4" Text="DNI" TextColor="Gray" />
+                        <Entry Grid.Row="4" Grid.Column="1" Text="{Binding DNI}" />
+
+                        <Label Grid.Row="5" Text="Kargoa" TextColor="Gray" />
+                        <Entry Grid.Row="5" Grid.Column="1" Text="{Binding Kargoa}" />
+
+                        <Label Grid.Row="6" Text="Rola" TextColor="Gray" />
+                        <Entry Grid.Row="6" Grid.Column="1" Text="{Binding Rola}" />
+
+                        <Label Grid.Row="7" Text="Sorkuntza data" TextColor="Gray" />
+                        <Label Grid.Row="7" Grid.Column="1" Text="{Binding SorkuntzaData}" FontAttributes="Bold" />
+                    </Grid>
+
+                    <Button Text="Gorde aldaketak" Command="{Binding DatuakGordeKomandoa}" />
+                    <Button Text="Berritu" Command="{Binding BerrituKomandoa}" />
+                    <ActivityIndicator IsRunning="{Binding KargatzenAriDa}" IsVisible="{Binding KargatzenAriDa}" />
+
+                    <Button Text="Saioa itxi" Command="{Binding SaioaItxiKomandoa}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border StrokeShape="RoundRectangle 12" Padding="14">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Pasahitza aldatu" FontAttributes="Bold" FontSize="18" />
+
+                    <Entry Placeholder="Pasahitz zaharra" IsPassword="True" Text="{Binding PasahitzZaharra}" />
+                    <Entry Placeholder="Pasahitz berria" IsPassword="True" Text="{Binding PasahitzBerria}" />
+                    <Entry Placeholder="Pasahitz berria berretsi" IsPassword="True" Text="{Binding PasahitzBerriaBerretsi}" />
+
+                    <Button Text="Aldatu pasahitza" Command="{Binding PasahitzaAldatuKomandoa}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
+
