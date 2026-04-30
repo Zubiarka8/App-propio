@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Proiektua.Views.Pages.SaioaOrria"
+             Title="Saioa">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource OrriPadding}"
+                             Spacing="{StaticResource OrriSpacing}"
+                             HorizontalOptions="Fill"
+                             MaximumWidthRequest="{StaticResource EdukiaMaxZabalera}">
+
+            <VerticalStackLayout Spacing="6" HorizontalOptions="Fill">
+                <Label Text="Saioa hasi" Style="{StaticResource Headline}" />
+                <Label Text="Emaila eta pasahitza erabiliz." TextColor="{StaticResource Gray500}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource InlineErrorBorder}"
+                    IsVisible="{Binding ErroreMezua, Converter={StaticResource StringNotNullOrEmptyConverter}}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Errorea" FontAttributes="Bold" TextColor="{StaticResource Danger}" />
+                    <Label Text="{Binding ErroreMezua}" TextColor="{StaticResource Danger}" LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </Border>
+
+            <VerticalStackLayout Spacing="16" HorizontalOptions="Fill">
+                <Border Style="{StaticResource CardBorder}"
+                        HorizontalOptions="Fill"
+                        MaximumWidthRequest="{StaticResource AuthCardMaxWidth}">
+                    <VerticalStackLayout Spacing="{StaticResource FieldSpacing}">
+                        <Label Text="Saioa hasi" FontAttributes="Bold" FontSize="18" />
+
+                        <Entry Placeholder="Emaila" Keyboard="Email" Text="{Binding HelbideElektronikoaSaioa}" />
+                        <Entry Placeholder="Pasahitza" IsPassword="True" Text="{Binding PasahitzaSaioa}" />
+
+                        <Button Text="Saioa hasi" Command="{Binding SaioaHasiKomandoa}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}"
+                        HorizontalOptions="Fill"
+                        MaximumWidthRequest="{StaticResource AuthCardMaxWidth}">
+                    <VerticalStackLayout Spacing="{StaticResource FieldSpacing}">
+                        <Label Text="Kontua sortu" FontAttributes="Bold" FontSize="18" />
+
+                        <Entry Placeholder="Izena" Text="{Binding Izena}" />
+                        <Entry Placeholder="Abizena" Text="{Binding Abizena}" />
+                        <Entry Placeholder="2. abizena" Text="{Binding Abizena2}" />
+                        <Entry Placeholder="DNI" Text="{Binding DNI}" />
+                        <Entry Placeholder="Kargoa" Text="{Binding Kargoa}" />
+                        <Entry Placeholder="Rola" Text="{Binding Rola}" />
+                        <Entry Placeholder="Emaila" Keyboard="Email" Text="{Binding HelbideElektronikoa}" />
+                        <Entry Placeholder="Pasahitza" IsPassword="True" Text="{Binding PasahitzaErregistroa}" />
+                        <Entry Placeholder="Pasahitza berretsi" IsPassword="True" Text="{Binding PasahitzaErregistroaBerretsi}" />
+
+                        <Button Text="Kontua sortu eta saioa hasi" Command="{Binding KontuaSortuKomandoa}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <ActivityIndicator IsRunning="{Binding KargatzenAriDa}" IsVisible="{Binding KargatzenAriDa}" />
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
+

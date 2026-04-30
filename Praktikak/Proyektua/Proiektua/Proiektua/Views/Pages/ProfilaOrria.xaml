@@ -1,30 +1,26 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="Proiektua.Orriak.ProfilaOrria"
+             x:Class="Proiektua.Views.Pages.ProfilaOrria"
              Title="Profila">
 
     <ScrollView>
         <VerticalStackLayout Padding="{StaticResource OrriPadding}"
                              Spacing="{StaticResource OrriSpacing}"
-                             HorizontalOptions="Center"
+                             HorizontalOptions="Fill"
                              MaximumWidthRequest="{StaticResource EdukiaMaxZabalera}">
             <Label Text="Profila" Style="{StaticResource Headline}" />
-            <Label Text="Zure datuak (DB: Erabiltzaileak)" TextColor="Gray" />
+            <Label Text="Zure datuak (DB: Erabiltzaileak)" TextColor="{StaticResource Gray500}" HorizontalTextAlignment="Center" />
 
-            <Border Stroke="Tomato"
-                    BackgroundColor="#FFF5F5"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 12"
-                    Padding="12"
+            <Border Style="{StaticResource InlineErrorBorder}"
                     IsVisible="{Binding ErroreMezua, Converter={StaticResource StringNotNullOrEmptyConverter}}">
-                <VerticalStackLayout Spacing="4">
-                    <Label Text="Errorea" FontAttributes="Bold" TextColor="Tomato" />
-                    <Label Text="{Binding ErroreMezua}" TextColor="Tomato" LineBreakMode="WordWrap" />
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Errorea" FontAttributes="Bold" TextColor="{StaticResource Danger}" />
+                    <Label Text="{Binding ErroreMezua}" TextColor="{StaticResource Danger}" LineBreakMode="WordWrap" />
                 </VerticalStackLayout>
             </Border>
 
-            <Border StrokeShape="RoundRectangle 12" Padding="14">
+            <Border Style="{StaticResource CardBorder}">
                 <VerticalStackLayout Spacing="12">
                     <Label Text="Kontua" FontAttributes="Bold" FontSize="18" />
 
@@ -71,31 +67,31 @@
                         </VerticalStackLayout>
                     </VerticalStackLayout>
 
-                    <Grid ColumnDefinitions="Auto,*"
+                    <Grid ColumnDefinitions="220,*"
                           RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
                           ColumnSpacing="12"
                           RowSpacing="8"
                           IsVisible="{OnIdiom Phone=False, Tablet=True, Desktop=True}">
                         <Label Text="Izena" TextColor="Gray" />
-                        <Entry Grid.Column="1" Text="{Binding Izena}" />
+                        <Entry Grid.Column="1" Text="{Binding Izena}" HorizontalOptions="Fill" />
 
                         <Label Grid.Row="1" Text="Abizena" TextColor="Gray" />
-                        <Entry Grid.Row="1" Grid.Column="1" Text="{Binding Abizena}" />
+                        <Entry Grid.Row="1" Grid.Column="1" Text="{Binding Abizena}" HorizontalOptions="Fill" />
 
                         <Label Grid.Row="2" Text="2. abizena" TextColor="Gray" />
-                        <Entry Grid.Row="2" Grid.Column="1" Text="{Binding Abizena2}" />
+                        <Entry Grid.Row="2" Grid.Column="1" Text="{Binding Abizena2}" HorizontalOptions="Fill" />
 
                         <Label Grid.Row="3" Text="Emaila" TextColor="Gray" />
-                        <Entry Grid.Row="3" Grid.Column="1" Keyboard="Email" Text="{Binding HelbideElektronikoa}" />
+                        <Entry Grid.Row="3" Grid.Column="1" Keyboard="Email" Text="{Binding HelbideElektronikoa}" HorizontalOptions="Fill" />
 
                         <Label Grid.Row="4" Text="DNI" TextColor="Gray" />
-                        <Entry Grid.Row="4" Grid.Column="1" Text="{Binding DNI}" />
+                        <Entry Grid.Row="4" Grid.Column="1" Text="{Binding DNI}" HorizontalOptions="Fill" />
 
                         <Label Grid.Row="5" Text="Kargoa" TextColor="Gray" />
-                        <Entry Grid.Row="5" Grid.Column="1" Text="{Binding Kargoa}" />
+                        <Entry Grid.Row="5" Grid.Column="1" Text="{Binding Kargoa}" HorizontalOptions="Fill" />
 
                         <Label Grid.Row="6" Text="Rola" TextColor="Gray" />
-                        <Entry Grid.Row="6" Grid.Column="1" Text="{Binding Rola}" />
+                        <Entry Grid.Row="6" Grid.Column="1" Text="{Binding Rola}" HorizontalOptions="Fill" />
 
                         <Label Grid.Row="7" Text="Sorkuntza data" TextColor="Gray" />
                         <Label Grid.Row="7" Grid.Column="1" Text="{Binding SorkuntzaData}" FontAttributes="Bold" />
@@ -109,7 +105,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Border StrokeShape="RoundRectangle 12" Padding="14">
+            <Border Style="{StaticResource CardBorder}">
                 <VerticalStackLayout Spacing="12">
                     <Label Text="Pasahitza aldatu" FontAttributes="Bold" FontSize="18" />
 

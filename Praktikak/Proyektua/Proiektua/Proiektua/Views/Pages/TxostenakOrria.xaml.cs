@@ -1,6 +1,6 @@
 using Proiektua.IkuspegiModeloak;
 
-namespace Proiektua.Orriak;
+namespace Proiektua.Views.Pages;
 
 public partial class TxostenakOrria : ContentPage
 {

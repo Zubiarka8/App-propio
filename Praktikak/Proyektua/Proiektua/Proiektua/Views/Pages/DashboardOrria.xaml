@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="Proiektua.Orriak.DashboardOrria"
+             x:Class="Proiektua.Views.Pages.DashboardOrria"
              Title="Dashboard">
 
     <ScrollView>
         <VerticalStackLayout Padding="{StaticResource OrriPadding}"
                              Spacing="{StaticResource OrriSpacing}"
-                             HorizontalOptions="Center"
+                             HorizontalOptions="Fill"
                              MaximumWidthRequest="{StaticResource EdukiaMaxZabalera}">
             <Label Text="Gastuak" Style="{StaticResource Headline}" />
 
-            <Border StrokeShape="RoundRectangle 12" Padding="16">
+            <Border Style="{StaticResource CardBorder}">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Laburpena" FontAttributes="Bold" FontSize="18" />
 
@@ -26,7 +26,10 @@
                     <Button Text="Berritu" Command="{Binding BerrituKomandoa}" />
 
                     <ActivityIndicator IsRunning="{Binding KargatzenAriDa}" IsVisible="{Binding KargatzenAriDa}" />
-                    <Label Text="{Binding ErroreMezua}" TextColor="Tomato" IsVisible="{Binding ErroreMezua, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+                    <Border Style="{StaticResource InlineErrorBorder}"
+                            IsVisible="{Binding ErroreMezua, Converter={StaticResource StringNotNullOrEmptyConverter}}">
+                        <Label Text="{Binding ErroreMezua}" TextColor="{StaticResource Danger}" LineBreakMode="WordWrap" />
+                    </Border>
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>

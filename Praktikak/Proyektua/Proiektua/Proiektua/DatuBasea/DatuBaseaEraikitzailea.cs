@@ -20,44 +20,20 @@ public static class DatuBaseaEraikitzailea
 
     /// <summary>
     /// Datu-basearen fitxategi osoaren bidea itzultzen du.
-    /// Lehenetsia: aplikazioaren karpetaren barruan (proiektuan/banaketan).
-    /// Oharra: idazteko baimenik ez badago, AppData karpetara egiten du fallback.
+    /// Lehenetsia: FileSystem.AppDataDirectory barruan (idazgarria eta egonkorra).
+    /// Oharra: path hau ez da `Directory.GetCurrentDirectory()`-ren menpekoa, plataformen artean koherentea izateko.
     /// </summary>
     public static string EskatuDbFitxategiarenBidea()
     {
         string fitxategiIzena = "BidaiaGastuak.sqlite3";
 
-        // Garapenean (dotnet run), helburua proiektuaren Resources/Raw barruan sortzea da.
-        // Plataformetan (Android/iOS), karpeta hori normalean irakurtzeko bakarrik denez,
-        // AppData-ra egiten da fallback.
-        string lehenAukera = EskatuResourcesRawKarpetaEdoHutsa();
-        if (!string.IsNullOrWhiteSpace(lehenAukera) && SaiatuKarpetaIdazgarria(lehenAukera))
+        string datuKarpeta = Path.Combine(FileSystem.AppDataDirectory, "Database");
+        if (!SaiatuKarpetaIdazgarria(datuKarpeta))
         {
-            return Path.Combine(lehenAukera, fitxategiIzena);
+            datuKarpeta = FileSystem.AppDataDirectory;
         }
 
-        string bigarrenAukera = Path.Combine(FileSystem.AppDataDirectory, "DatuBasea");
-        SaiatuKarpetaIdazgarria(bigarrenAukera);
-        return Path.Combine(bigarrenAukera, fitxategiIzena);
-    }
-
-    /// <summary>
-    /// Proiektuaren `Resources/Raw` karpeta kalkulatzen saiatzen da.
-    /// Helburua: garapenean DB fitxategia han sortzea.
-    /// </summary>
-    private static string EskatuResourcesRawKarpetaEdoHutsa()
-    {
-        try
-        {
-            // Normalean `dotnet run`-en lan-direktorioa proiektuaren erroa izaten da.
-            string unekoDirektorioa = Directory.GetCurrentDirectory();
-            string bidea = Path.Combine(unekoDirektorioa, "Resources", "Raw");
-            return bidea;
-        }
-        catch
-        {
-            return string.Empty;
-        }
+        return Path.Combine(datuKarpeta, fitxategiIzena);
     }
 
     /// <summary>
@@ -89,6 +65,8 @@ public static class DatuBaseaEraikitzailea
         string bidea = EskatuDbFitxategiarenBidea();
         Inprimatu($"SQLite DB bidea: {bidea}");
 
+        SaiatuMigratuDbZaharra(bidea);
+
         using SqliteConnection konexioa = new($"Data Source={bidea}");
         konexioa.Open();
 
@@ -106,6 +84,178 @@ public static class DatuBaseaEraikitzailea
         }
 
         EguneratuEskemaBeharrezkoa(konexioa);
+        SeedGastuKontzeptuakBeharrezkoa(konexioa);
+    }
+
+    private static void SaiatuMigratuDbZaharra(string dbBideBerria)
+    {
+        try
+        {
+            if (File.Exists(dbBideBerria))
+            {
+                // DB berria badago, ez dugu automatikoki gainidazten.
+                // Hala ere, erabiltzaileak hutsik badaude eta DB zaharrean badaude, migrazioa egiten saiatzen gara.
+                long kopBerria = SaiatuZenbatuTaula(dbBideBerria, "Erabiltzaileak");
+                if (kopBerria > 0) return;
+
+                // 1) Lehenik, AppPackage-ko (Resources/Raw) DBa erabiliz ordezkatzen saiatu (fidagarriena).
+                if (SaiatuOrdeztuDbAppPackageTik(dbBideBerria))
+                {
+                    return;
+                }
+
+                // 2) Bestela, garapeneko fitxategi zaharra bilatu eta handik kopiatu.
+                string? dbZaharra = BilatuDbZaharraEdoHutsa();
+                if (string.IsNullOrWhiteSpace(dbZaharra) || !File.Exists(dbZaharra)) return;
+
+                long kopZaharra = SaiatuZenbatuTaula(dbZaharra, "Erabiltzaileak");
+                if (kopZaharra <= 0) return;
+
+                string backup = dbBideBerria + ".bak";
+                File.Copy(dbBideBerria, backup, overwrite: true);
+                File.Copy(dbZaharra, dbBideBerria, overwrite: true);
+                Inprimatu($"DB migratua (users): '{dbZaharra}' -> '{dbBideBerria}'. Backup: '{backup}'.");
+                return;
+            }
+
+            string? karpeta = Path.GetDirectoryName(dbBideBerria);
+            if (!string.IsNullOrWhiteSpace(karpeta))
+            {
+                Directory.CreateDirectory(karpeta);
+            }
+
+            // 1) Lehenik, aplikazioaren pakete barruko Resources/Raw (MauiAsset) fitxategitik kopiatzen saiatu.
+            if (SaiatuKopiatuAppPackageDb(dbBideBerria))
+            {
+                Inprimatu($"DB kopiatu da AppPackage-tik: '{dbBideBerria}'.");
+                return;
+            }
+
+            // 2) Bestela, garapeneko proiektu-karpetako DB zaharra existitzen bada kopiatu.
+            string? bideaZaharraSortua = BilatuDbZaharraEdoHutsa();
+            if (string.IsNullOrWhiteSpace(bideaZaharraSortua) || !File.Exists(bideaZaharraSortua)) return;
+
+            File.Copy(bideaZaharraSortua, dbBideBerria, overwrite: false);
+            Inprimatu($"DB migratua: '{bideaZaharraSortua}' -> '{dbBideBerria}'.");
+        }
+        catch (Exception ex)
+        {
+            Inprimatu($"DB migrazioak huts egin du: {ex.Message}");
+        }
+    }
+
+    private static bool SaiatuKopiatuAppPackageDb(string dbBideBerria)
+    {
+        try
+        {
+            const string fitxategiIzena = "BidaiaGastuak.sqlite3";
+
+            using Stream stream = FileSystem.OpenAppPackageFileAsync(fitxategiIzena).GetAwaiter().GetResult();
+            if (stream is null) return false;
+
+            using FileStream fs = File.Open(dbBideBerria, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            stream.CopyTo(fs);
+            fs.Flush(true);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool SaiatuOrdeztuDbAppPackageTik(string dbBideBerria)
+    {
+        try
+        {
+            const string fitxategiIzena = "BidaiaGastuak.sqlite3";
+
+            // AppPackage-tik DBa irakurri eta temp fitxategi batera kopiatu.
+            string tempDir = FileSystem.CacheDirectory;
+            Directory.CreateDirectory(tempDir);
+            string temp = Path.Combine(tempDir, $"BidaiaGastuak.appPackage.{Guid.NewGuid():N}.sqlite3");
+
+            using (Stream stream = FileSystem.OpenAppPackageFileAsync(fitxategiIzena).GetAwaiter().GetResult())
+            {
+                if (stream is null) return false;
+                using FileStream fs = File.Open(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                stream.CopyTo(fs);
+                fs.Flush(true);
+            }
+
+            long kopZaharra = SaiatuZenbatuTaula(temp, "Erabiltzaileak");
+            if (kopZaharra <= 0)
+            {
+                File.Delete(temp);
+                return false;
+            }
+
+            string backup = dbBideBerria + ".bak";
+            File.Copy(dbBideBerria, backup, overwrite: true);
+            File.Copy(temp, dbBideBerria, overwrite: true);
+            File.Delete(temp);
+
+            Inprimatu($"DB migratua (AppPackage/users): '{fitxategiIzena}' -> '{dbBideBerria}'. Backup: '{backup}'.");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Inprimatu($"DB AppPackage migrazioak huts egin du: {ex.Message}");
+            return false;
+        }
+    }
+
+    private static string BilatuDbZaharraEdoHutsa()
+    {
+        try
+        {
+            const string fitxategiIzena = "BidaiaGastuak.sqlite3";
+
+            // Aurreko bertsioan, DBa lan-direktorioaren Resources/Raw barruan sortzen zen.
+            string cwd = Directory.GetCurrentDirectory();
+            string aukera1 = Path.Combine(cwd, "Resources", "Raw", fitxategiIzena);
+            if (File.Exists(aukera1)) return aukera1;
+
+            // Proiektu honen benetako kokapena (zure kasuan): App-propio/.../Proiektua/Resources/Raw/
+            string aukera2 = Path.Combine(
+                cwd,
+                "App-propio",
+                "Praktikak",
+                "Proyektua",
+                "Proiektua",
+                "Proiektua",
+                "Resources",
+                "Raw",
+                fitxategiIzena);
+            if (File.Exists(aukera2)) return aukera2;
+
+            // Best effort: runtime direktoriotik ere saiatu (Windows/desktop).
+            string baseDir = AppContext.BaseDirectory;
+            string aukera3 = Path.Combine(baseDir, "Resources", "Raw", fitxategiIzena);
+            if (File.Exists(aukera3)) return aukera3;
+
+            return string.Empty;
+        }
+        catch
+        {
+            return string.Empty;
+        }
+    }
+
+    private static long SaiatuZenbatuTaula(string dbBidea, string taulaIzena)
+    {
+        try
+        {
+            using SqliteConnection konexioa = new($"Data Source={dbBidea}");
+            konexioa.Open();
+            using SqliteCommand cmd = konexioa.CreateCommand();
+            cmd.CommandText = $"SELECT COUNT(1) FROM {taulaIzena};";
+            return Convert.ToInt64(cmd.ExecuteScalar());
+        }
+        catch
+        {
+            return -1;
+        }
     }
 
     private static void EguneratuEskemaBeharrezkoa(SqliteConnection konexioa)
@@ -158,6 +308,48 @@ public static class DatuBaseaEraikitzailea
             ON Erabiltzaileak(DNI);
             """;
         agindua.ExecuteNonQuery();
+    }
+
+    private static void SeedGastuKontzeptuakBeharrezkoa(SqliteConnection konexioa)
+    {
+        using SqliteCommand zenbatu = konexioa.CreateCommand();
+        zenbatu.CommandText = "SELECT COUNT(1) FROM GastuKontzeptuak;";
+        long kopurua = Convert.ToInt64(zenbatu.ExecuteScalar());
+        if (kopurua > 0) return;
+
+        // Seed default categories for user selection (only when empty).
+        (int Id, string Izena, string? Deskribapena, string IbilgailuaBeharDu, string Estatusa)[] lehenetsiak =
+        [
+            (1, "Ostatua", "Hotel/hostel/apartamentua", "Ez", "Aktibo"),
+            (2, "Janaria", "Bazkaria/afaria/diru-laguntza", "Ez", "Aktibo"),
+            (3, "Taxi/VTC", "Taxi edo VTC zerbitzua", "Ez", "Aktibo"),
+            (4, "Garraio publikoa", "Autobusa/metroa/trena", "Ez", "Aktibo"),
+            (5, "Erregaia", "Erregaia (gasolina/diesela)", "Bai", "Aktibo"),
+            (6, "Aparkalekua", "Parking-a", "Bai", "Aktibo"),
+            (7, "Peajeak", "Autopistako peajeak", "Bai", "Aktibo"),
+            (8, "Kilometrajea", "Km bidezko gastua", "Bai", "Aktibo"),
+            (9, "Hegaldia", "Hegazkina", "Ez", "Aktibo"),
+            (10, "Bestelakoak", "Beste gastu batzuk", "Ez", "Aktibo"),
+        ];
+
+        using SqliteTransaction tx = konexioa.BeginTransaction();
+        foreach (var k in lehenetsiak)
+        {
+            using SqliteCommand sartu = konexioa.CreateCommand();
+            sartu.Transaction = tx;
+            sartu.CommandText =
+                """
+                INSERT INTO GastuKontzeptuak (KategoriaId, Izena, Deskribapena, IbilgailuaBeharDu, Estatusa)
+                VALUES ($KategoriaId, $Izena, $Deskribapena, $IbilgailuaBeharDu, $Estatusa);
+                """;
+            sartu.Parameters.AddWithValue("$KategoriaId", k.Id);
+            sartu.Parameters.AddWithValue("$Izena", k.Izena);
+            sartu.Parameters.AddWithValue("$Deskribapena", (object?)k.Deskribapena ?? DBNull.Value);
+            sartu.Parameters.AddWithValue("$IbilgailuaBeharDu", k.IbilgailuaBeharDu);
+            sartu.Parameters.AddWithValue("$Estatusa", k.Estatusa);
+            sartu.ExecuteNonQuery();
+        }
+        tx.Commit();
     }
 
     /// <summary>

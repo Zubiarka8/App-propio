@@ -1,0 +1,29 @@
+SAMPLE USERS (for local/dev only)
+================================
+
+Security note
+-------------
+- Do NOT commit this file to version control.
+- The database stores passwords as PBKDF2 (SHA-256) hash + salt + iterations, not plaintext.
+- These plaintext passwords are only for initial login/testing.
+
+Users
+-----
+1) Alice Green
+   - Email: alice.green@example.com
+   - Password: TestPass1
+   - DNI: 12345678A
+   - Role: Admin
+
+2) Bruno Santos Lopez
+   - Email: bruno.santos@example.com
+   - Password: TestPass2
+   - DNI: 87654321B
+   - Role: User
+
+3) Chloe Ivanova
+   - Email: chloe.ivanova@example.com
+   - Password: TestPass3
+   - DNI: 11223344C
+   - Role: User
+

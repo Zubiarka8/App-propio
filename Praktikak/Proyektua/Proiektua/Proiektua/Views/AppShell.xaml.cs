@@ -1,4 +1,4 @@
-﻿namespace Proiektua
+﻿namespace Proiektua.Views
 {
     public partial class AppShell : Shell
     {

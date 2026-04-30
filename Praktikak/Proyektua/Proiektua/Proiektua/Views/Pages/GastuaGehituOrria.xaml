@@ -1,45 +1,42 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="Proiektua.Orriak.GastuaGehituOrria"
+             x:Class="Proiektua.Views.Pages.GastuaGehituOrria"
              Title="Gehitu">
 
     <ScrollView>
-        <VerticalStackLayout Padding="{StaticResource OrriPadding}" Spacing="{StaticResource OrriSpacing}">
-            <Label Text="KM eta Ticket"
+        <VerticalStackLayout Padding="{StaticResource OrriPadding}" Spacing="{StaticResource OrriSpacing}" HorizontalOptions="Fill" MaximumWidthRequest="{StaticResource EdukiaMaxZabalera}">
+            <Label Text="Gastu berria"
                    Style="{StaticResource Headline}"
-                   HorizontalOptions="Center"
-                   MaximumWidthRequest="{StaticResource EdukiaMaxZabalera}" />
+                   HorizontalOptions="Fill" />
 
-            <Border StrokeShape="RoundRectangle 12"
-                    Padding="14"
-                    HorizontalOptions="Center"
-                    MaximumWidthRequest="{StaticResource EdukiaMaxZabalera}">
+            <Border Style="{StaticResource CardBorder}">
                 <VerticalStackLayout Spacing="12">
-                    <Label Text="Oinarrizko datuak" FontAttributes="Bold" FontSize="18" />
+                    <Label Text="Datuak" FontAttributes="Bold" FontSize="18" />
 
                     <Picker Title="Txostena"
                             ItemsSource="{Binding TxostenAukerak}"
                             ItemDisplayBinding="{Binding Etiketa}"
                             SelectedItem="{Binding SelectedTxostenAukera, Mode=TwoWay}" />
 
-                    <Picker Title="Kontzeptua (KategoriaId)"
+                    <Picker Title="Kontzeptua"
                             ItemsSource="{Binding Kontzeptuak}"
                             ItemDisplayBinding="{Binding Izena}"
                             SelectedItem="{Binding SelectedKontzeptua, Mode=TwoWay}" />
 
                     <DatePicker Date="{Binding GastuData}" />
 
-                    <Entry Placeholder="Garraio bidea (GarraioBidea)"
+                    <Entry Placeholder="Garraio bidea (aukerakoa)"
                            Text="{Binding GarraioBidea}" />
 
                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-                        <Entry Placeholder="Zenbatekoa guztira (Zenbatekoa_Guztira)"
+                        <Entry Placeholder="Zenbatekoa guztira"
                                Keyboard="Numeric"
                                Grid.ColumnSpan="{OnIdiom Phone=2, Tablet=1, Desktop=1}"
                                Text="{Binding Zenbatekoa_Guztira}" />
-                        <Entry Placeholder="Kilometroak (Kilometroak)"
+                        <Entry Placeholder="Kilometroak (aukerakoa)"
                                Keyboard="Numeric"
+                               IsVisible="{Binding SelectedKontzeptua.IbilgailuaBeharDu, Converter={StaticResource YesNoToBoolConverter}}"
                                Grid.Row="{OnIdiom Phone=1, Tablet=0, Desktop=0}"
                                Grid.Column="{OnIdiom Phone=0, Tablet=1, Desktop=1}"
                                Grid.ColumnSpan="{OnIdiom Phone=2, Tablet=1, Desktop=1}"
@@ -47,7 +44,7 @@
                     </Grid>
 
                     <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-                        <Entry Placeholder="Ticket argazki bidea (TicketArgazkiBidea)"
+                        <Entry Placeholder="Ticketaren argazkia (aukerakoa)"
                                IsReadOnly="True"
                                Grid.ColumnSpan="{OnIdiom Phone=2, Tablet=1, Desktop=1}"
                                Text="{Binding TicketArgazkiBidea}" />
@@ -60,7 +57,7 @@
 
                     <Button Text="Ticket-a garbitu" Command="{Binding TicketGarbituKomandoa}" />
 
-                    <Editor Placeholder="Oharrak (Oharrak)"
+                    <Editor Placeholder="Oharrak (aukerakoa)"
                             AutoSize="TextChanges"
                             Text="{Binding Oharrak}" />
 
@@ -78,12 +75,14 @@
                     <ActivityIndicator IsRunning="{Binding KargatzenAriDa}" IsVisible="{Binding KargatzenAriDa}" />
                     <Label Text="{Binding ArrakastaMezua}" TextColor="Green"
                            IsVisible="{Binding ArrakastaMezua, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
-                    <Label Text="{Binding ErroreMezua}" TextColor="Tomato"
-                           IsVisible="{Binding ErroreMezua, Converter={StaticResource StringNotNullOrEmptyConverter}}" />
+                    <Border Style="{StaticResource InlineErrorBorder}"
+                            IsVisible="{Binding ErroreMezua, Converter={StaticResource StringNotNullOrEmptyConverter}}">
+                        <Label Text="{Binding ErroreMezua}" TextColor="{StaticResource Danger}" LineBreakMode="WordWrap" />
+                    </Border>
                 </VerticalStackLayout>
             </Border>
 
-            <Label Text="Oharra: DB eskema ez da aldatzen; hemen soilik erregistro berriak gehitzen dira." TextColor="Gray" />
+            <Label Text="Oharra: hemen gastu bat gehitzen da aukeratutako txostenari." TextColor="{StaticResource Gray500}" />
         </VerticalStackLayout>
     </ScrollView>
 

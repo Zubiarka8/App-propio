@@ -1,6 +1,6 @@
 using Proiektua.EskemaIkuspegia;
 
-namespace Proiektua
+namespace Proiektua.Views
 {
     public partial class MainPage : ContentPage
     {

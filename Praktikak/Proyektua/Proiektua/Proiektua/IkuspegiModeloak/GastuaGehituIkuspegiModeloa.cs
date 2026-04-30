@@ -96,6 +96,12 @@ public sealed class GastuaGehituIkuspegiModeloa : OinarrizkoIkuspegiModeloa
         {
             if (!EzarriEremua(ref _selectedKontzeptua, value)) return;
             KategoriaId = value?.KategoriaId ?? 0;
+
+            string ibilgailuaBeharDu = value?.IbilgailuaBeharDu?.Trim() ?? "Ez";
+            if (!string.Equals(ibilgailuaBeharDu, "Bai", StringComparison.OrdinalIgnoreCase))
+            {
+                Kilometroak = "0";
+            }
         }
     }
 
@@ -215,6 +221,18 @@ public sealed class GastuaGehituIkuspegiModeloa : OinarrizkoIkuspegiModeloa
             KargatzenAriDa = true;
             ErroreMezua = null;
             ArrakastaMezua = null;
+
+            if (string.IsNullOrWhiteSpace(TxostenId))
+            {
+                ErroreMezua = "Txostena aukeratu behar da.";
+                return;
+            }
+
+            if (KategoriaId <= 0)
+            {
+                ErroreMezua = "Kategoria aukeratu behar da.";
+                return;
+            }
 
             // UI -> DB mapaketa (zutabe izenak Euskaraz daude, eta berdin erabiltzen ditugu).
             GastuLerroa gastua = new();
